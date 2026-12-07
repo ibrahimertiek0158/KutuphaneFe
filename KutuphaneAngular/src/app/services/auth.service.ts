@@ -1,6 +1,5 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
+
 import { Router } from '@angular/router';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
@@ -14,7 +13,7 @@ import { LoginTokenModel, TokenModel } from '../models/tokenModel';
   providedIn: 'root',
 })
 export class AuthService {
-  apiUrl = 'https://localhost:44381/api/auth/';
+  apiUrl = 'https://localhost:44314/api/auth/';
   private readonly accessTokenKey = 'accessToken';
   private readonly refreshTokenKey = 'refreshToken';
   private readonly accessTokenExpirationKey = 'accessTokenExpiration';
@@ -283,16 +282,16 @@ export class AuthService {
     return roles.some((role) => role.toLowerCase() === rolename.toLowerCase());
   }
 
-  canAddBook(): boolean {
-    return this.isAdmin() || this.hasRole('book.add');
+  canAddProduct(): boolean {
+    return this.isAdmin() || this.hasRole('product.add');
   }
 
-  canUpdateBook(): boolean {
-    return this.isAdmin() || this.hasRole('book.update');
+  canUpdateProduct(): boolean {
+    return this.isAdmin() || this.hasRole('product.update');
   }
 
-  canDeleteBook(): boolean {
-    return this.isAdmin() || this.hasRole('book.delete');
+  canDeleteProduct(): boolean {
+    return this.isAdmin() || this.hasRole('product.delete');
   }
 
   canAddCategory(): boolean {
@@ -305,6 +304,18 @@ export class AuthService {
 
   canDeleteCategory(): boolean {
     return this.isAdmin() || this.hasRole('category.delete');
+  }
+
+  canAddImage(): boolean {
+    return this.isAdmin() || this.hasRole('image.add');
+  }
+
+  canUpdateImage(): boolean {
+    return this.isAdmin() || this.hasRole('image.update');
+  }
+
+  canDeleteImage(): boolean {
+    return this.isAdmin() || this.hasRole('image.delete');
   }
 
   canAddCustomer(): boolean {
@@ -329,6 +340,30 @@ export class AuthService {
 
   canDeleteEmployee(): boolean {
     return this.isAdmin() || this.hasRole('employee.delete');
+  }
+
+  canAddOrder(): boolean {
+    return this.isAdmin() || this.hasRole('order.add');
+  }
+
+  canUpdateOrder(): boolean {
+    return this.isAdmin() || this.hasRole('order.update');
+  }
+
+  canDeleteOrder(): boolean {
+    return this.isAdmin() || this.hasRole('order.delete');
+  }
+
+  canAddOrderDetail(): boolean {
+    return this.isAdmin() || this.hasRole('orderDetail.add');
+  }
+
+  canUpdateOrderDetail(): boolean {
+    return this.isAdmin() || this.hasRole('orderDetail.update');
+  }
+
+  canDeleteOrderDetail(): boolean {
+    return this.isAdmin() || this.hasRole('orderDetail.delete');
   }
 
   canAddUser(): boolean {
@@ -377,5 +412,17 @@ export class AuthService {
 
   canDeleteRoleClaim(): boolean {
     return this.isAdmin() || this.hasRole('roleClaim.delete');
+  }
+
+  canAddUserImage(): boolean {
+    return this.isAdmin() || this.hasRole('userImage.add');
+  }
+
+  canUpdateUserImage(): boolean {
+    return this.isAdmin() || this.hasRole('userImage.update');
+  }
+
+  canDeleteUserImage(): boolean {
+    return this.isAdmin() || this.hasRole('userImage.delete');
   }
 }
