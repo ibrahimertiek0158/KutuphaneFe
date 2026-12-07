@@ -1,19 +1,20 @@
 import { Injectable } from '@angular/core';
-
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { LoginModel } from '../models/loginModel';
-import { RegisterModel } from '../models/registerModel';
 import { ResponseModel } from '../models/responseModel';
 import { SingleResponseModel } from '../models/singleResponseModel';
 import { LoginTokenModel, TokenModel } from '../models/tokenModel';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { SignupModel } from '../models/signupModel';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  apiUrl = 'https://localhost:44314/api/auth/';
+  apiUrl = 'https://localhost:44381/api/auth/';
   private readonly accessTokenKey = 'accessToken';
   private readonly refreshTokenKey = 'refreshToken';
   private readonly accessTokenExpirationKey = 'accessTokenExpiration';
@@ -25,17 +26,15 @@ export class AuthService {
 
   login(loginModel: LoginModel) {
     return this.httpClient
-      .post<
-        SingleResponseModel<LoginTokenModel>
-      >(this.apiUrl + 'login', loginModel)
-      .pipe(tap((response) => this.saveLoginTokens(response.data)));
+      .post<TokenModel>(this.apiUrl + 'login', loginModel)
+      .pipe(tap((response) => this.saveTokens(response)));
   }
 
-  register(registerModel: RegisterModel) {
+  signup(signupModel: SignupModel) {
     return this.httpClient
       .post<
         SingleResponseModel<TokenModel>
-      >(this.apiUrl + 'register', registerModel)
+      >(this.apiUrl + 'register', signupModel)
       .pipe(tap((response) => this.saveLoginTokens(response.data)));
   }
 

@@ -44,16 +44,14 @@ export class LoginComponent implements OnInit {
 
       this.authService.login(loginModel).subscribe({
         next: (response) => {
-          this.toastrService.success(
-            response.message || 'Giriş başarılı.',
-            'Başarılı',
-          );
-          this.router.navigate(['products']);
+          this.toastrService.success('Giriş başarılı', 'Başarılı');
+          this.router.navigate(['/home']);
         },
         error: (responseError: HttpErrorResponse) => {
+          console.log('LOGIN HATASI:', responseError);
           this.toastrService.error(
             this.authService.getErrorMessage(responseError),
-            'Giriş başarısız',
+            'Giriş Başarısız',
           );
         },
       });

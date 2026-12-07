@@ -1,6 +1,6 @@
-export interface RegisterModel {
+export interface SignupModel {
   firstName: string;
-  lastname: string;
+  lastName: string;
   email: string;
   password: string;
   phoneNumber: string;

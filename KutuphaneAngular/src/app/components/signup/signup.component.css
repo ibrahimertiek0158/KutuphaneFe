@@ -1,0 +1,44 @@
+:host {
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+.form-signup {
+  width: 100%;
+  max-width: 360px;
+  padding: 15px;
+  margin: auto;
+}
+
+.form-signup .form-floating:focus-within {
+  z-index: 2;
+}
+
+.form-signup .form-floating input {
+  margin-bottom: -1px;
+  border-radius: 0;
+}
+
+.form-signup .form-floating:first-of-type input {
+  border-top-left-radius: 0.375rem;
+  border-top-right-radius: 0.375rem;
+}
+
+.form-signup .form-floating:last-of-type input {
+  margin-bottom: 15px;
+  border-bottom-left-radius: 0.375rem;
+  border-bottom-right-radius: 0.375rem;
+}
+
+.form-signup .form-group {
+  text-align: left;
+}
+
+.form-signup .form-group label {
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  color: #6c757d;
+}
