@@ -32,6 +32,9 @@ export class SignupComponent {
       lastName: [''],
       email: [''],
       password: [''],
+      phoneNumber: [''],
+      genderId: [''],
+      birthDate: [''],
       educationLevelId: [''],
     });
   }
