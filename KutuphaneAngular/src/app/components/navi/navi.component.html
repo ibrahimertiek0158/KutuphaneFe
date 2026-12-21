@@ -11,6 +11,15 @@
     >
       <span class="navbar-toggler-icon"></span>
     </button>
-    <div class="" collapse></div>
+
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul [@if]="isLoggedIn()" class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/home" routerLinkActive="active"
+            >Ana Sayfa</a
+          >
+        </li>
+      </ul>
+    </div>
   </div>
 </nav>

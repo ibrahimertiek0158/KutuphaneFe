@@ -14,6 +14,11 @@ import { HttpErrorResponse } from '@angular/common/http';
 })
 export class SignupComponent {
   signupForm!: FormGroup;
+  showPassword: boolean = false;
+
+  togglePassword(): void {
+    this.showPassword = !this.showPassword;
+  }
 
   constructor(
     private formBuilder: FormBuilder,

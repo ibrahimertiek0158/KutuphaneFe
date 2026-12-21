@@ -8,19 +8,17 @@ import { Category } from '../models/category';
   providedIn: 'root',
 })
 export class CategoryService {
-  apiUrl = 'https://localhost:44381/api/categories/';
+  apiUrl = 'https://localhost:44381/api/Categories/';
 
   constructor(private httpClient: HttpClient) {}
 
-  getCategories(): Observable<ListResponseModel<Category>> {
+  getByCategory(): Observable<ListResponseModel<Category>> {
     return this.httpClient.get<ListResponseModel<Category>>(
-      this.apiUrl + 'getall',
+      this.apiUrl + 'getbycategory',
     );
   }
-  getbyId(categoryId: number): Observable<Category> {
-    return this.httpClient.get<Category>(
-      this.apiUrl + 'getbyid?id=' + categoryId,
-    );
+  getbyId(): Observable<Category> {
+    return this.httpClient.get<Category>(this.apiUrl + 'getbyid');
   }
 
   add(category: Category): Observable<Category> {
