@@ -1,5 +1,5 @@
-import { Injectable } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
@@ -15,14 +15,18 @@ import { SignupModel } from '../models/signupModel';
 })
 export class AuthService {
   apiUrl = 'https://localhost:44381/api/auth/';
+  private isBrowser: boolean;
   private readonly accessTokenKey = 'accessToken';
   private readonly refreshTokenKey = 'refreshToken';
   private readonly accessTokenExpirationKey = 'accessTokenExpiration';
 
   constructor(
+    @Inject(PLATFORM_ID) platformId: Object,
     private httpClient: HttpClient,
     private router: Router,
-  ) {}
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   login(loginModel: LoginModel) {
     return this.httpClient
@@ -40,6 +44,13 @@ export class AuthService {
 
   isAuthenticated() {
     return !!this.getAccessToken();
+  }
+
+  clearTokens(): void {
+    if (!this.isBrowser) return;
+    localStorage.removeItem(this.accessTokenKey);
+    localStorage.removeItem(this.refreshTokenKey);
+    localStorage.removeItem(this.accessTokenExpirationKey);
   }
 
   logOut() {
@@ -62,9 +73,12 @@ export class AuthService {
         });
     }
 
-    localStorage.removeItem(this.accessTokenKey);
-    localStorage.removeItem(this.refreshTokenKey);
-    localStorage.removeItem(this.accessTokenExpirationKey);
+    if (this.isBrowser) {
+      localStorage.removeItem(this.accessTokenKey);
+      localStorage.removeItem(this.refreshTokenKey);
+      localStorage.removeItem(this.accessTokenExpirationKey);
+    }
+    this.clearTokens();
     this.router.navigate(['/login']);
   }
 
@@ -90,6 +104,8 @@ export class AuthService {
   }
 
   saveTokens(tokens: TokenModel): void {
+    if (!this.isBrowser) return;
+
     localStorage.setItem(this.accessTokenKey, tokens.accessToken.token);
     localStorage.setItem(this.refreshTokenKey, tokens.refreshToken.token);
     localStorage.setItem(
@@ -103,6 +119,8 @@ export class AuthService {
       this.saveTokens(tokens);
       return;
     }
+
+    if (!this.isBrowser) return;
 
     localStorage.setItem(this.accessTokenKey, tokens.token);
     localStorage.removeItem(this.refreshTokenKey);
@@ -188,14 +206,18 @@ export class AuthService {
   }
 
   getAccessToken(): string | null {
+    if (!this.isBrowser) return null;
     return localStorage.getItem(this.accessTokenKey);
   }
 
   getRefreshToken(): string | null {
+    if (!this.isBrowser) return null;
     return localStorage.getItem(this.refreshTokenKey);
   }
 
   shouldRefreshToken(): boolean {
+    if (!this.isBrowser) return false;
+
     if (!this.getAccessToken() || !this.getRefreshToken()) {
       return false;
     }
