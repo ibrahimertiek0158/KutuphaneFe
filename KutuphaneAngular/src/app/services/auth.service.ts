@@ -7,7 +7,11 @@ import { LoginModel } from '../models/loginModel';
 import { ResponseModel } from '../models/responseModel';
 import { SingleResponseModel } from '../models/singleResponseModel';
 import { LoginTokenModel, TokenModel } from '../models/tokenModel';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpErrorResponse,
+  JsonpInterceptor,
+} from '@angular/common/http';
 import { SignupModel } from '../models/signupModel';
 
 @Injectable({
@@ -230,79 +234,80 @@ export class AuthService {
     return Date.now() >= new Date(expiration).getTime() - 5 * 60 * 1000;
   }
 
-  getRoles(): string[] {
+  private decodeTokenPayload(): any | null {
     const token = this.getAccessToken();
-    if (!token) return [];
-
+    if (!token) return null;
     try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const roleClaim =
-        payload[
-          'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'
-        ] || payload['role'];
+      const payloadPart = token.split('.')[1];
+      if (!payloadPart) return null;
 
-      if (!roleClaim) return [];
+      let base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4 !== 0) {
+        base64 += '=';
+      }
 
-      return Array.isArray(roleClaim) ? roleClaim : [roleClaim];
-    } catch (error) {
-      console.error('Token ayrıştırma hatası', error);
-      return [];
-    }
-  }
-
-  getUserName(): string {
-    const token = this.getAccessToken();
-    if (!token) return '';
-    try {
-      // Türkçe karakterleri (ğ, ş, ı vb.) hatasız okumak için güvenli çözümleme
-      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
       const jsonPayload = decodeURIComponent(
         atob(base64)
           .split('')
           .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
           .join(''),
       );
-      const payload = JSON.parse(jsonPayload);
-      // .NET'in eklediği Name claim'i
-      const nameClaim =
-        payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] ||
-        payload['name'] ||
-        payload['unique_name'];
-      return nameClaim || '';
+      return JSON.parse(jsonPayload);
     } catch (error) {
       console.error('Token ayrıştırma hatası', error);
-      return '';
+      return null;
     }
+  }
+
+  getRoles(): string[] {
+    const payload = this.decodeTokenPayload();
+    if (!payload) return [];
+
+    const roleClaim =
+      payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ||
+      payload['role'];
+
+    if (!roleClaim) return [];
+
+    return Array.isArray(roleClaim) ? roleClaim : [roleClaim];
+  }
+
+  getUserName(): string {
+    const payload = this.decodeTokenPayload();
+    if (!payload) return '';
+
+    return (
+      payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] ||
+      payload['name'] ||
+      payload['unique_name'] ||
+      ''
+    );
   }
 
   getUserId(): number {
-    const token = this.getAccessToken();
-    if (!token) return 0;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      const idClaim =
-        payload[
-          'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'
-        ] ||
-        payload['nameid'] ||
-        payload['sub'];
-      return idClaim ? Number(idClaim) : 0;
-    } catch (error) {
-      console.error('User ID çözümlenemedi', error);
-      return 0;
-    }
-  }
+    const payload = this.decodeTokenPayload();
+    if (!payload) return 0;
 
-  isAdmin(): boolean {
-    const roles = this.getRoles();
-    return roles.includes('admin');
+    const idClaim =
+      payload[
+        'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'
+      ] ||
+      payload['nameid'] ||
+      payload['sub'];
+
+    return idClaim ? Number(idClaim) : 0;
   }
 
   hasRole(rolename: string): boolean {
     const roles = this.getRoles();
-    return roles.some((role) => role.toLowerCase() === rolename.toLowerCase());
+    return roles.some(
+      (role) => role.trim().toLowerCase() === rolename.trim().toLowerCase(),
+    );
   }
 
+  isAdmin(): boolean {
+    return this.hasRole('Admin');
+  }
   canAddProduct(): boolean {
     return this.isAdmin() || this.hasRole('product.add');
   }
