@@ -4,6 +4,7 @@ import { BookService } from '../../services/book.service';
 import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../services/auth.service';
+import { error } from 'console';
 
 @Component({
   selector: 'app-home',
@@ -37,10 +38,16 @@ export class HomeComponent implements OnInit {
   }
 
   getAllBooks(): void {
-    this.bookService.getBookByCategory().subscribe((response) => {
-      this.books = response.data;
-      this.filteredBooks = this.books;
-      this.dataLoaded = true;
+    this.bookService.getAllBooks().subscribe({
+      next: (response) => {
+        this.books = response.data;
+        this.filteredBooks = this.books;
+        this.dataLoaded = true;
+      },
+      error: (err) => {
+        console.error('Kitaplar yüklenemedi:', err);
+        this.dataLoaded = true;
+      },
     });
   }
 }
