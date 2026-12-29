@@ -39,8 +39,8 @@ export class HomeComponent implements OnInit {
   getAllBooks(): void {
     this.bookService.getBookByCategory().subscribe((response) => {
       this.books = response.data;
+      this.filteredBooks = this.books;
       this.dataLoaded = true;
-      this.filterBooks();
     });
   }
 }
